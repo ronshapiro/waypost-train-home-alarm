@@ -31,6 +31,11 @@ class TrainHomeAlarmError(RuntimeError):
   """One scheduled train home alarm run failed."""
 
 
+def _current_time(context: ActionContext) -> datetime:
+  now = context.now()
+  return now if now.tzinfo is not None else now.astimezone()
+
+
 class TrainHomeAlarmAction(Action):
   type_name = "train_home_alarm"
   Config = TrainHomeAlarmConfig
@@ -127,7 +132,7 @@ class TrainHomeAlarmAction(Action):
         f"failed to send WhatsApp prompt to {group_jid}: {error}"
       ) from error
 
-    now = ctx.now().astimezone()
+    now = _current_time(ctx)
     store = PromptStore(ctx.storage)
     await store.save_prompt(
       chat_jid=group_jid,
@@ -154,7 +159,7 @@ class TrainHomeAlarmAction(Action):
 
     store = PromptStore(ctx.storage)
     prompt = await store.load_prompt(incoming.chat_jid)
-    now = ctx.now().astimezone()
+    now = _current_time(ctx)
     today_iso = now.date().isoformat()
     if prompt is None or prompt.prompt_date != today_iso:
       ctx.log.info(
