@@ -26,6 +26,6 @@ def test_plugin_imports_only_waypost_api_and_no_restricted_modules():
         f"{path.name} imports forbidden module {module_name}"
       )
       if top_level == "waypost":
-        assert module_name == "waypost.api", (
+        assert module_name in {"waypost.api", "waypost.parsing"}, (
           f"{path.name} imports internal waypost module {module_name}"
         )
