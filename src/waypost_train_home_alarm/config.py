@@ -2,25 +2,12 @@
 
 from __future__ import annotations
 
-import re
 from datetime import time
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict
 from waypost.api import ActionConfig, Defaults
-
-_HH_MM_PATTERN = re.compile(r"(\d{1,2}):(\d{2})")
-
-
-def parse_schedule_time(text: str) -> time:
-  """Parse a 24-hour `HH:MM` clock string; raises ValueError if malformed."""
-  match = _HH_MM_PATTERN.fullmatch(text.strip())
-  if match is None:
-    raise ValueError(f"invalid schedule_time {text!r}: expected HH:MM format")
-  hour, minute = int(match.group(1)), int(match.group(2))
-  if hour > 23 or minute > 59:
-    raise ValueError(f"invalid schedule_time {text!r}: expected HH:MM format")
-  return time(hour, minute)
+from waypost.parsing import parse_clock_time
 
 
 class HomeAssistantCondition(BaseModel):
@@ -54,4 +41,4 @@ class TrainHomeAlarmConfig(ActionConfig):
     )
 
   def get_schedule_time(self) -> time:
-    return parse_schedule_time(self.schedule_time)
+    return parse_clock_time(self.schedule_time, field_name="schedule_time")
